@@ -107,14 +107,12 @@ Use exactly this structure:
         )
 
         raw = response.content[0].text.strip()
-        print(f"\n=== Claude raw response ===\n{raw}\n===========================\n")
 
         # Strip markdown code fences if Claude wrapped the JSON
         raw = re.sub(r'^```(?:json)?\s*', '', raw)
         raw = re.sub(r'\s*```$', '', raw)
 
         result = json.loads(raw)
-        ...
 
         return {
             "triage_category":    result["category"],
