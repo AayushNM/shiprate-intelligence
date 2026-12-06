@@ -61,9 +61,4 @@ See `.env.example`. Real keys go in a local `.env`, which is gitignored.
 - Expose the triage tools through an MCP server so other agents can call them
 - Swap `MemorySaver` for `PostgresSaver` so paused runs survive restarts
 - Replace exact-match retrieval with pgvector semantic search
-- Cache the outbound JWT with a TTL instead of logging in on every call
 - Broaden test coverage beyond the routing logic
-
-## License
-
-MIT

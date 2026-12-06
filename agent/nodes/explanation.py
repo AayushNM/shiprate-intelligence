@@ -18,12 +18,13 @@ def explanation_node(state: AgentState) -> dict:
 
     status_line = {
         "AUTO_RESOLVE": "The system has automatically applied the fix. No action required.",
-        "SUGGESTED":    "The system has prepared a fix. Human approval required before executing.",
+        "SUGGESTED":    "A correction has been recommended but nothing has been executed. Operations must review and apply it manually.",
         "ESCALATED":    "The system could not remediate this failure. Human intervention required.",
     }.get(action, "Status unknown.")
 
     prompt = f"""You are writing a remediation report for a shipping operations manager.
 Be direct, specific, and professional. Write 3-4 sentences only. No bullet points.
+Do not say a fix is staged, applied or ready for execution unless the action taken is AUTO_RESOLVE.
 
 Failure:
 - Type: {state['failure_type']}

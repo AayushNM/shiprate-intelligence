@@ -1,5 +1,6 @@
 import os
 import httpx
+from cachetools import TTLCache
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -8,14 +9,24 @@ JAVA_API = os.getenv("SHIPRATE_API_URL", "http://localhost:8080")
 
 client = httpx.Client(base_url=JAVA_API, timeout=10.0)
 
+# The Java API issues 24h tokens. Cache one for an hour so each tool call
+# doesn't trigger a fresh login. TTLCache isn't thread-safe, so two concurrent
+# requests may occasionally both log in, which is harmless.
+_token_cache = TTLCache(maxsize=1, ttl=3600)
+
 
 def get_jwt_token() -> str:
+    token = _token_cache.get("token")
+    if token:
+        return token
     response = client.post("/auth/login", json={
         "username": os.getenv("SHIPRATE_API_USERNAME"),
         "password": os.getenv("SHIPRATE_API_PASSWORD")
     })
     response.raise_for_status()
-    return response.json()["token"]
+    token = response.json()["token"]
+    _token_cache["token"] = token
+    return token
 
 
 def get_open_failures() -> list:

@@ -219,8 +219,10 @@ def approve_and_resume(
 
     failure_id = result.get("failure_id")
     action     = result.get("remediation_action", "ESCALATED")
-    # Human explicitly approved so SUGGESTED becomes REMEDIATED
-    status = "REMEDIATED" if action in ("AUTO_RESOLVE", "SUGGESTED") else "ESCALATED"
+    # Only AUTO_RESOLVE actually executed a fix. SUGGESTED means a correction was
+    # prepared but not applied, so it stays SUGGESTED and out of the REMEDIATED
+    # pool that retrieval uses for few-shot examples.
+    status = {"AUTO_RESOLVE": "REMEDIATED", "SUGGESTED": "SUGGESTED"}.get(action, "ESCALATED")
 
     if failure_id:
         update_failure_status(
